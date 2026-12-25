@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spel</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000}
+body{min-height:100vh;color:#e8c76a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:26px 16px 110px;display:flex;justify-content:center}
+.ananas{position:fixed;width:clamp(60px,9vw,104px);height:auto;pointer-events:none;mix-blend-mode:lighten;opacity:.95;z-index:0}
+.ananas.tl{top:6px;left:6px}
+.ananas.tr{top:6px;right:6px}
+.ananas.bl{bottom:6px;left:6px}
+.ananas.br{bottom:6px;right:6px}
+main{position:relative;z-index:1;width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.scherm{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px}
+.hidden{display:none!important}
+h2.kop{font-size:14px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:#b9973f;margin:0}
+.rij{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:15px;cursor:pointer;border-radius:12px;border:1px solid #5e4c1d;background:#0d0b04;color:#e8c76a;padding:12px 18px;transition:background .15s,border-color .15s}
+button:hover{background:#1a1507}
+button.on{background:#3a2e0a;border-color:#e8c76a;color:#ffe9a8}
+button:disabled{opacity:.32;cursor:not-allowed}
+button.primair{background:#3a2e0a;border-color:#e8c76a;color:#ffe9a8;font-weight:600;padding:14px 26px}
+button.primair:disabled{background:#0d0b04;border-color:#5e4c1d;color:#e8c76a}
+.hint{font-size:13px;color:#9b8344;margin:0;max-width:520px;line-height:1.55}
+.teller{display:flex;align-items:center;gap:18px;justify-content:center}
+.teller span{min-width:34px;font-size:22px;font-weight:700;color:#ffe9a8}
+.teller button{width:46px;height:46px;padding:0;font-size:20px;border-radius:50%}
+#stellenLijst{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px}
+.stel{display:flex;gap:10px;justify-content:center;border:1px solid #4a3c17;border-radius:14px;padding:12px;background:rgba(255,255,255,.02)}
+.persoon{flex:1;display:flex;flex-direction:column;gap:8px;align-items:center;min-width:0}
+.persoon input.naam{width:100%;text-align:center;font:inherit;font-size:15px;padding:11px 8px;border-radius:10px;border:1px solid #4a3c17;background:#080702;color:#ffe9a8}
+.persoon input.naam::placeholder{color:#6d5c2c}
+.geslacht{width:100%;padding:10px 6px;font-size:14px;font-weight:600}
+.geslacht.v{color:#ff9ec4;border-color:#7d3d59;background:#190c13}
+.geslacht.m{color:#8fc4ff;border-color:#33507d;background:#0a1220}
+.mee{font-size:12px;color:#9b8344;display:flex;align-items:center;gap:6px;cursor:pointer}
+.mee input{accent-color:#e8c76a;width:16px;height:16px}
+#profielLijst{display:flex;flex-direction:column;gap:12px;width:100%;max-width:560px}
+.profiel{border:1px solid #4a3c17;border-radius:14px;padding:14px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:10px;align-items:center}
+.profKop{display:flex;gap:10px;align-items:center;font-size:17px;color:#ffe9a8;font-weight:600}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid}
+.tag.v{color:#ff9ec4;border-color:#7d3d59}
+.tag.m{color:#8fc4ff;border-color:#33507d}
+.profSub{font-size:13px;color:#9b8344}
+.pref.v.on{background:#3a1226;border-color:#ff9ec4;color:#ffd0e4}
+.pref.m.on{background:#0e2238;border-color:#8fc4ff;color:#d6e9ff}
+.akkoord{font-size:13px;color:#9b8344;display:flex;align-items:center;gap:7px;cursor:pointer}
+.akkoord input{accent-color:#e8c76a;width:17px;height:17px}
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;font-size:13px;color:#9b8344}
+.voorlezer select{font:inherit;font-size:13px;background:#0d0b04;color:#e8c76a;border:1px solid #5e4c1d;border-radius:8px;padding:6px 8px}
+.klok{font-variant-numeric:tabular-nums;font-size:18px;color:#ffe9a8;font-weight:600}
+.balk{width:100%;height:6px;border-radius:99px;background:#1a1507;overflow:hidden}
+.balk > div{height:100%;width:0;background:linear-gradient(90deg,#8a6d1c,#e8c76a);transition:width .3s}
+.kaart{width:100%;border:1px solid #5e4c1d;border-radius:18px;padding:26px 20px;background:radial-gradient(circle at 50% 0%,rgba(232,199,106,.07),transparent 70%);min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.kaartmeta{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#8a7434}
+#kaartTekst{font-size:20px;line-height:1.55;margin:0;color:#ffe9a8}
+#beheerBtn{position:fixed;right:calc(clamp(60px,9vw,104px) + 18px);bottom:14px;z-index:5;font-size:13px;padding:10px 14px;opacity:.85}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:10;display:flex;justify-content:center;padding:14px;overflow:auto}
+.paneel{width:100%;max-width:720px;display:flex;flex-direction:column;gap:12px;padding-bottom:30px}
+.paneelTop{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#9b8344;position:sticky;top:0;background:#000;padding:6px 0}
+.knoppenrij{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.knoppenrij button{font-size:13px;padding:9px 13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tabs button{font-size:12px;padding:7px 11px}
+.beheerItem{border:1px solid #4a3c17;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;text-align:left;background:rgba(255,255,255,.02)}
+.bhTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a7434}
+.bhTop button{font-size:12px;padding:5px 10px}
+.beheerItem textarea{width:100%;min-height:56px;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid #4a3c17;background:#080702;color:#ffe9a8;resize:vertical}
+.bhRij{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bhRij select{font:inherit;font-size:13px;background:#0d0b04;color:#e8c76a;border:1px solid #5e4c1d;border-radius:8px;padding:6px 8px}
+.bhRij label{font-size:12px;color:#9b8344;display:flex;gap:6px;align-items:center}
+.codeWrap{margin:auto;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.codeWrap input{font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;width:180px;padding:12px;border-radius:12px;border:1px solid #5e4c1d;background:#0d0b04;color:#ffe9a8}
+</style>
+</head>
+<body>
+<img class="ananas tl" src="https://tos.lingkeai.vip/yonghu/2026.12/15/20261215064535_86afd407862f7bb47cf6.png" alt="">
+<img class="ananas tr" src="https://tos.lingkeai.vip/yonghu/2026.12/15/20261215064535_86afd407862f7bb47cf6.png" alt="">
+<img class="ananas bl" src="https://tos.lingkeai.vip/yonghu/2026.12/15/20261215064535_86afd407862f7bb47cf6.png" alt="">
+<img class="ananas br" src="https://tos.lingkeai.vip/yonghu/2026.12/15/20261215064535_86afd407862f7bb47cf6.png" alt="">
+
+<main>
+  <section id="schermStart" class="scherm">
+    <h2 class="kop">Speelduur</h2>
+    <div class="rij" id="duurRij"></div>
+    <h2 class="kop">Aantal stellen</h2>
+    <div class="teller">
+      <button id="stelMin">−</button>
+      <span id="stelAantal">2</span>
+      <button id="stelPlus">+</button>
+    </div>
+    <p class="hint">Vink “Speelt mee” uit als iemand solo speelt.</p>
+    <div id="stellenLijst"></div>
+    <p class="hint" id="startMelding"></p>
+    <button id="naarProfiel" class="primair">Verder naar profielen</button>
+  </section>
+
+  <section id="schermProfiel" class="scherm hidden">
+    <h2 class="kop">Profielen</h2>
+    <p class="hint">Iedereen vult voor zichzelf in met wie hij of zij een opdracht wil doen.</p>
+    <div id="profielLijst"></div>
+    <p class="hint" id="profielMelding"></p>
+    <button id="startSpel" class="primair" disabled>Start het spel</button>
+  </section>
+
+  <section id="schermSpel" class="scherm hidden">
+    <div class="topbar">
+      <span class="voorlezer">📱 Voorlezer <select id="voorlezerSel"></select></span>
+      <span class="klok" id="klok">60:00</span>
+    </div>
+    <div class="balk"><div id="balkVul"></div></div>
+    <div class="kaart">
+      <div class="kaartmeta"><span id="kaartNr">1</span> · <span id="kaartCat">Kaart</span></div>
+      <p id="kaartTekst"></p>
+    </div>
+    <div class="rij">
+      <button id="btnVolgende" class="primair">Volgende kaart</button>
+      <button id="btnOverslaan">Overslaan</button>
+      <button id="btnStoppen">Stoppen</button>
+    </div>
+  </section>
+
+  <section id="schermEind" class="scherm hidden">
+    <h2 class="kop">Einde</h2>
+    <p class="hint" id="eindTekst"></p>
+    <button id="nieuwSpel" class="primair">Nieuw spel</button>
+  </section>
+</main>
+
+<button id="beheerBtn">Beheer kaarten</button>
+
+<div id="codeBox" class="overlay hidden">
+  <div class="codeWrap">
+    <p class="hint">Voer de code in</p>
+    <input id="codeInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    <button id="codeOk">Open</button>
+    <p class="hint" id="codeFout"></p>
+  </div>
+</div>
+
+<div id="beheer" class="overlay hidden">
+  <div class="paneel">
+    <div class="paneelTop">
+      <span id="bronTekst"></span>
+      <button id="beheerSluit">⌫</button>
+    </div>
+    <div class="knoppenrij">
+      <button id="btnKaartToevoegen">+ Kaart</button>
+      <button id="btnMomentToevoegen">+ Moment</button>
+      <button id="btnDownload">Download vragen.json</button>
+      <button id="btnExport">Export</button>
+      <button id="btnImport">Import</button>
+      <button id="btnHerstel">Herstel standaarddeck</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+    <div class="tabs" id="tabs"></div>
+    <div id="beheerLijst"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+var $ = function(s){ return document.querySelector(s); };
+
+var LS_DECK = 'pineplay_deck_v1';
+var LS_MOM  = 'pineplay_mom_v1';
+
+var CATS = {1:'Opwarmen', 2:'Sensueel', 3:'Verder', 4:'Heet'};
+var WIE_OPTIES = [
+  ['any','Maakt niet uit'],
+  ['a-vrouw','Eerste naam vrouw'],
+  ['a-man','Eerste naam man'],
+  ['b-vrouw','Tweede naam vrouw'],
+  ['b-man','Tweede naam man'],
+  ['vv','Twee vrouwen'],
+  ['mm','Twee mannen']
+];
+
+var STANDAARD_KAARTEN = [
+  {tekst:'{A} vertelt {B} wat hem of haar als eerste opviel aan de ander.', categorie:1, wie:'any', dubbel:false},
+  {tekst:'{A} en {B} wisselen om de beurt een compliment uit.', categorie:1, wie:'any', dubbel:false},
+  {tekst:'{A} vraagt {B} naar zijn of haar wildste fantasie.', categorie:1, wie:'any', dubbel:false},
+  {tekst:'{A} omschrijft aan {B} de ideale avond.', categorie:1, wie:'any', dubbel:false},
+  {tekst:'{A} vertelt {B} waar hij of zij het liefst gekust wordt.', categorie:1, wie:'any', dubbel:true},
+  {tekst:'{A} vraagt {B} wat hem of haar direct opwindt.', categorie:1, wie:'any', dubbel:false},
+  {tekst:'{A} streelt {B} 30 seconden over de rug.', categorie:2, wie:'any', dubbel:false},
+  {tekst:'{A} en {B} zoenen 20 seconden langzaam.', categorie:2, wie:'any', dubbel:true},
+  {tekst:'{A} masseert {B} 30 seconden over de kleding heen.', categorie:2, wie:'any', dubbel:true},
+  {tekst:'{A} trekt bij {B} één kledingstuk uit.', categorie:2, wie:'any', dubbel:true},
+  {tekst:'{A} kust {B} op een plek die hij of zij zelf kiest, 20 seconden.', categorie:2, wie:'any', dubbel:false},
+  {tekst:'{A} plaagt {B} 30 seconden met zijn of haar vingertoppen.', categorie:2, wie:'any', dubbel:true},
+  {tekst:'{A} fluistert {B} een fantasie in het oor.', categorie:3, wie:'any', dubbel:true},
+  {tekst:'{A} kust {B} op de binnenkant van de dijen, 20 seconden.', categorie:3, wie:'any', dubbel:true},
+  {tekst:'{A} doet bij {B} één kledingstuk uit met één hand.', categorie:3, wie:'any', dubbel:true},
+  {tekst:'{A} en {B} houden elkaars handen vast en kijken elkaar 30 seconden aan.', categorie:3, wie:'any', dubbel:false},
+  {tekst:'{A} plaagt {B} 20 seconden met zijn of haar vingertoppen.', categorie:4, wie:'any', dubbel:true},
+  {tekst:'{A} zegt {B} wat hij of zij het lekkerst vindt en laat {B} dat 30 seconden doen.', categorie:4, wie:'any', dubbel:true},
+  {tekst:'{A} trekt nog een kledingstuk uit van {B}.', categorie:4, wie:'any', dubbel:true},
+  {tekst:'{A} kiest zelf een speler uit om 30 seconden te verwennen.', categorie:4, wie:'any', dubbel:false}
+];
+
+function standaardMomenten(){
+  return [
+    {tekst:'Halverwege: iedereen kleedt elkaar uit tot ondergoed. Er mag geteased worden tijdens.', positie:'50', wie:'any'},
+    {tekst:'Iedereen: maak met een duimpje omhoog of omlaag kenbaar: duimpje erin of eruit?', positie:'75', wie:'any'},
+    {tekst:'Drie kaarten voor het einde: iedereen doet één kledingstuk uit.', positie:'eind', wie:'any'},
+    {tekst:'Finale: {A} wordt geblinddoekt en iedereen mag masseren zoals hij of zij wil.', positie:'finale', wie:'a-vrouw'}
+  ];
+}
+
+var deck = [], momenten = [], bron = 'standaard';
+var minuten = 60, aantalStellen = 2;
+var stelData = [];
+var spelers = [];
+var volgorde = [], cursor = 0, getoond = 0, laatsteNamen = [];
+var momentQueue = [], gedaan = {p50:false,p75:false,eind:false,finale:false}, finaleGedaan = false;
+var triggers = {p50:1,p75:1,eind:1,finale:1};
+var klokTimer = null, klokSeconden = 0, spelLoopt = false;
+var beheerFilter = 'alles';
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+function normaliseerWie(w){
+  w = String(w == null ? 'any' : w).toLowerCase().trim();
+  var map = {
+    '':'any','any':'any','alle':'any','iedereen':'any','*':'any',
+    'a-vrouw':'a-vrouw','a-v':'a-vrouw','a-man':'a-man','a-m':'a-man',
+    'b-vrouw':'b-vrouw','b-v':'b-vrouw','b-man':'b-man','b-m':'b-man',
+    'vv':'vv','vrouw-vrouw':'vv','mm':'mm','man-man':'mm'
+  };
+  return map[w] || 'any';
+}
+
+function normPositie(p){
+  p = String(p == null ? '50' : p).trim().toLowerCase();
+  if(p === '50' || p === 'halverwege') return '50';
+  if(p === '75') return '75';
+  if(p === 'eind' || p === '3 voor eind' || p === 'drie') return 'eind';
+  if(p === 'finale') return 'finale';
+  return '50';
+}
+
+function normaliseerKaart(k){
+  if(typeof k === 'string') return {tekst:k, categorie:1, wie:'any', dubbel:false};
+  var t = k.tekst || k.text || k.vraag || k.opdracht || '';
+  var c = parseInt(k.categorie != null ? k.categorie : (k.cat != null ? k.cat : (k.category != null ? k.category : k.fase)), 10);
+  if(isNaN(c)) c = 1;
+  return {
+    tekst: String(t).trim(),
+    categorie: Math.min(4, Math.max(1, c)),
+    wie: normaliseerWie(k.wie != null ? k.wie : (k.who != null ? k.who : k.type)),
+    dubbel: !!(k.dubbel != null ? k.dubbel : (k.twice != null ? k.twice : k.herhaal))
+  };
+}
+
+function normaliseerMoment(m){
+  if(typeof m === 'string') return {tekst:m, positie:'50', wie:'any'};
+  return {
+    tekst: String(m.tekst || m.text || '').trim(),
+    positie: normPositie(m.positie != null ? m.positie : m.position),
+    wie: normaliseerWie(m.wie != null ? m.wie : m.who)
+  };
+}
+
+function shuffle(a){
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+/* ---------- laden ---------- */
+
+async function laadVragen(){
+  try{
+    var r = await fetch('vragen.json', {cache:'no-store'});
+    if(!r.ok) throw new Error('http');
+    var data = await r.json();
+    var lijst = Array.isArray(data) ? data : (data.kaarten || data.vragen || data.questions || []);
+    var kaarten = lijst.map(normaliseerKaart).filter(function(k){ return k.tekst; });
+    if(!kaarten.length) throw new Error('leeg');
+    deck = kaarten;
+    var m = Array.isArray(data) ? null : (data.momenten || data.moments || null);
+    if(Array.isArray(m) && m.length){
+      momenten = m.map(normaliseerMoment).filter(function(x){ return x.tekst; });
+    } else {
+      momenten = standaardMomenten();
+    }
+    bron = 'vragen.json';
+    return;
+  }catch(e){}
+
+  try{
+    var d = JSON.parse(localStorage.getItem(LS_DECK) || 'null');
+    var mm = JSON.parse(localStorage.getItem(LS_MOM) || 'null');
+    if(d && d.length){
+      deck = d.map(normaliseerKaart).filter(function(k){ return k.tekst; });
+      momenten = (mm && mm.length) ? mm.map(normaliseerMoment) : standaardMomenten();
+      bron = 'opgeslagen';
+      return;
+    }
+  }catch(e){}
+
+  deck = STANDAARD_KAARTEN.map(normaliseerKaart);
+  momenten = standaardMomenten();
+  bron = 'standaard';
+}
+
+/* ---------- spelregels ---------- */
+
+function magSamen(a, b){
+  if(a.id === b.id) return false;
+  if(a.stel === b.stel) return false;
+  var okA = (b.geslacht === 'v') ? a.prefV : a.prefM;
+  var okB = (a.geslacht === 'v') ? b.prefV : b.prefM;
+  return !!(okA && okB);
+}
+
+function wieOk(w, a, b){
+  switch(w){
+    case 'a-vrouw': return a.geslacht === 'v';
+    case 'a-man':   return a.geslacht === 'm';
+    case 'b-vrouw': return b.geslacht === 'v';
+    case 'b-man':   return b.geslacht === 'm';
+    case 'vv':      return a.geslacht === 'v' && b.geslacht === 'v';
+    case 'mm':      return a.geslacht === 'm' && b.geslacht === 'm';
+    default:        return true;
+  }
+}
+
+function vulKaart(k, lijstSpelers, vermijd){
+  var t = k.tekst || '';
+  var hasA = t.indexOf('{A}') !== -1;
+  var hasB = t.indexOf('{B}') !== -1;
+  var wie = normaliseerWie(k.wie);
+
+  if(!hasA && !hasB) return {tekst:t, namen:[], categorie:k.categorie};
+
+  if(hasA && hasB){
+    var paren = [];
+    for(var i = 0; i < lijstSpelers.length; i++){
+      for(var j = 0; j < lijstSpelers.length; j++){
+        var a = lijstSpelers[i], b = lijstSpelers[j];
+        if(a.id === b.id) continue;
+        if(!magSamen(a, b)) continue;
+        if(!wieOk(wie, a, b)) continue;
+        paren.push([a, b]);
+      }
+    }
+    if(!paren.length) return null;
+    var keuze = paren;
+    if(vermijd && vermijd.length){
+      var f = paren.filter(function(p){
+        return !(vermijd.indexOf(p[0].naam) !== -1 && vermijd.indexOf(p[1].naam) !== -1);
+      });
+      if(f.length) keuze = f;
+    }
+    var paar = keuze[Math.floor(Math.random() * keuze.length)];
+    return {
+      tekst: t.replace(/\{A\}/g, paar[0].naam).replace(/\{B\}/g, paar[1].naam),
+      namen: [paar[0].naam, paar[1].naam],
+      categorie: k.categorie
+    };
+  }
+
+  var kandidaten = lijstSpelers.filter(function(p){
+    if(wie === 'vv' || wie === 'mm') return false;
+    if(hasA){
+      if(wie === 'a-vrouw' && p.geslacht !== 'v') return false;
+      if(wie === 'a-man' && p.geslacht !== 'm') return false;
+      return true;
+    }
+    if(wie === 'b-vrouw' && p.geslacht !== 'v') return false;
+    if(wie === 'b-man' && p.geslacht !== 'm') return false;
+    return true;
+  });
+  if(!kandidaten.length) return null;
+  var kz = kandidaten;
+  if(vermijd && vermijd.length){
+    var f2 = kandidaten.filter(function(p){ return vermijd.indexOf(p.naam) === -1; });
+    if(f2.length) kz = f2;
+  }
+  var p1 = kz[Math.floor(Math.random() * kz.length)];
+  return {
+    tekst: hasA ? t.replace(/\{A\}/g, p1.naam) : t.replace(/\{B\}/g, p1.naam),
+    namen: [p1.naam],
+    categorie: k.categorie
+  };
+}
+
+function vulMoment(m, lijstSpelers){
+  var t = m.tekst || '';
+  if(t.indexOf('{A}') === -1 && t.indexOf('{B}') === -1) return t;
+  var wie = normaliseerWie(m.wie);
+  var k = lijstSpelers.slice();
+  if(wie === 'a-vrouw') k = k.filter(function(p){ return p.geslacht === 'v'; });
+  if(wie === 'a-man')   k = k.filter(function(p){ return p.geslacht === 'm'; });
+  if(!k.length) k = lijstSpelers.slice();
+  if(!k.length) return t;
+  var p = k[Math.floor(Math.random() * k.length)];
+  return t.replace(/\{A\}/g, p.naam).replace(/\{B\}/g, p.naam);
+}
+
+/* ---------- startscherm ---------- */
+
+function renderDuur(){
+  var box = $('#duurRij');
+  box.innerHTML = '';
+  [60, 90, 120].forEach(function(m){
+    var b = document.createElement('button');
+    b.textContent = m + ' min';
+    b.className = (m === minuten ? 'on' : '');
+    b.onclick = function(){ minuten = m; renderDuur(); };
+    box.appendChild(b);
+  });
+}
+
+function initStellen(n){
+  while(stelData.length < n) stelData.push({n1:'', g1:'v', m1:true, n2:'', g2:'m', m2:true});
+  stelData.length = n;
+}
+
+function renderStellen(){
+  var box = $('#stellenLijst');
+  box.innerHTML = '';
+  stelData.forEach(function(s, i){
+    var d = document.createElement('div');
+    d.className = 'stel';
+    d.innerHTML =
+      '<div class="persoon">' +
+        '<input class="naam" data-i="' + i + '" data-p="1" placeholder="Naam 1" value="' + esc(s.n1) + '">' +
+        '<button class="geslacht ' + s.g1 + '" data-i="' + i + '" data-p="1">' + (s.g1 === 'v' ? '♀ Vrouw' : '♂ Man') + '</button>' +
+        '<label class="mee"><input type="checkbox" data-i="' + i + '" data-p="1" data-m="1" ' + (s.m1 ? 'checked' : '') + '> Speelt mee</label>' +
+      '</div>' +
+      '<div class="persoon">' +
+        '<input class="naam" data-i="' + i + '" data-p="2" placeholder="Naam 2" value="' + esc(s.n2) + '">' +
+        '<button class="geslacht ' + s.g2 + '" data-i="' + i + '" data-p="2">' + (s.g2 === 'v' ? '♀ Vrouw' : '♂ Man') + '</button>' +
+        '<label class="mee"><input type="checkbox" data-i="' + i + '" data-p="2" data-m="1" ' + (s.m2 ? 'checked' : '') + '> Speelt mee</label>' +
+      '</div>';
+    box.appendChild(d);
+  });
+}
+
+function maakSpeler(naam, g, stel){
+  return {
+    id: spelers.length,
+    naam: naam,
+    geslacht: g,
+    stel: stel,
+    prefV: g === 'm',
+    prefM: g === 'v',
+    akkoord: false
+  };
+}
+
+/* ---------- profielen ---------- */
+
+function renderProfielen(){
+  var box = $('#profielLijst');
+  box.innerHTML = '';
+  spelers.forEach(function(p, i){
+    var d = document.createElement('div');
+    d.className = 'profiel';
+    d.innerHTML =
+      '<div class="profKop"><span>' + esc(p.naam) + '</span><span class="tag ' + p.geslacht + '">' + (p.geslacht === 'v' ? '♀ Vrouw' : '♂ Man') + '</span></div>' +
+      '<div class="profSub">Wil een opdracht doen met</div>' +
+      '<div class="rij">' +
+        '<button class="pref v ' + (p.prefV ? 'on' : '') + '" data-i="' + i + '" data-k="prefV">♀ Vrouw</button>' +
+        '<button class="pref m ' + (p.prefM ? 'on' : '') + '" data-i="' + i + '" data-k="prefM">♂ Man</button>' +
+      '</div>' +
+      '<label class="akkoord"><input type="checkbox" data-i="' + i + '" data-akkoord="1" ' + (p.akkoord ? 'checked' : '') + '> Ik doe vrijwillig mee</label>';
+    box.appendChild(d);
+  });
+  updateStartKnop();
+}
+
+function updateStartKnop(){
+  var btn = $('#startSpel');
+  var allenAkkoord = spelers.length > 0 && spelers.every(function(p){ return p.akkoord; });
+  var heeftPref = spelers.every(function(p){ return p.prefV || p.prefM; });
+  var speelbaar = spelers.length > 0 && deck.some(function(k){ return vulKaart(k, spelers, []) !== null; });
+  btn.disabled = !(allenAkkoord && heeftPref && speelbaar);
+  var msg = '';
+  if(!allenAkkoord) msg = 'Iedereen moet nog “Ik doe vrijwillig mee” aanvinken.';
+  else if(!heeftPref) msg = 'Kies bij iedereen minstens één geslacht.';
+  else if(!speelbaar) msg = 'Geen enkele kaart past bij deze combinatie — kies meer deelnemers of pas de voorkeuren aan.';
+  $('#profielMelding').textContent = msg;
+}
+
+/* ---------- spel ---------- */
+
+function buildVolgorde(){
+  var lijst = deck.slice();
+  if(minuten >= 90) lijst = lijst.concat(deck.filter(function(k){ return k.dubbel; }));
+  var perCat = {1:[], 2:[], 3:[], 4:[]};
+  lijst.forEach(function(k){
+    var c = Math.min(4, Math.max(1, k.categorie || 1));
+    perCat[c].push(k);
+  });
+  [1, 2, 3, 4].forEach(function(c){ shuffle(perCat[c]); });
+  return [].concat(perCat[1], perCat[2], perCat[3], perCat[4]);
+}
+
+function voegMomenten(pos){
+  momenten.forEach(function(m){
+    if(normPositie(m.positie) === pos) momentQueue.push(m);
+  });
+}
+
+function startSpel(){
+  volgorde = buildVolgorde();
+  cursor = 0; getoond = 0; laatsteNamen = [];
+  momentQueue = [];
+  gedaan = {p50:false, p75:false, eind:false, finale:false};
+  finaleGedaan = false;
+  var N = volgorde.length;
+  triggers = {
+    p50: Math.max(1, Math.round(N * 0.5)),
+    p75: Math.max(2, Math.round(N * 0.75)),
+    eind: Math.max(1, N - 3),
+    finale: N
+  };
+  var sel = $('#voorlezerSel');
+  sel.innerHTML = spelers.map(function(p){
+    return '<option value="' + esc(p.naam) + '">' + esc(p.naam) + '</option>';
+  }).join('');
+  $('#balkVul').style.width = '0%';
+  $('#schermStart').classList.add('hidden');
+  $('#schermProfiel').classList.add('hidden');
+  $('#schermEind').classList.add('hidden');
+  $('#schermSpel').classList.remove('hidden');
+  startKlok();
+  toonVolgende();
+}
+
+function toonVolgende(){
+  if(momentQueue.length){ toonMoment(momentQueue.shift()); return; }
+  if(cursor >= volgorde.length){ toonFinale(); return; }
+  var res = null;
+  while(cursor < volgorde.length && !res){
+    res = vulKaart(volgorde[cursor], spelers, laatsteNamen);
+    cursor++;
+  }
+  if(!res){ toonFinale(); return; }
+  toonKaart(res);
+}
+
+function toonKaart(res){
+  getoond++;
+  $('#kaartNr').textContent = getoond;
+  $('#kaartCat').textContent = CATS[res.categorie] || 'Kaart';
+  $('#kaartTekst').textContent = res.tekst;
+  $('#balkVul').style.width = Math.min(100, (cursor / Math.max(1, volgorde.length)) * 100) + '%';
+  laatsteNamen = res.namen;
+  controleerTriggers();
+}
+
+function toonMoment(m){
+  $('#kaartNr').textContent = '★';
+  $('#kaartCat').textContent = 'Vast moment';
+  $('#kaartTekst').textContent = vulMoment(m, spelers);
+  $('#balkVul').style.width = Math.min(100, (cursor / Math.max(1, volgorde.length)) * 100) + '%';
+}
+
+function controleerTriggers(){
+  if(!gedaan.p50 && cursor >= triggers.p50){ gedaan.p50 = true; voegMomenten('50'); }
+  if(!gedaan.p75 && cursor >= triggers.p75){ gedaan.p75 = true; voegMomenten('75'); }
+  if(!gedaan.eind && cursor >= triggers.eind){ gedaan.eind = true; voegMomenten('eind'); }
+}
+
+function toonFinale(){
+  if(!finaleGedaan){ finaleGedaan = true; voegMomenten('finale'); }
+  if(momentQueue.length){ toonMoment(momentQueue.shift()); return; }
+  eindig('Het spel is afgelopen.');
+}
+
+function eindig(tekst){
+  clearInterval(klokTimer);
+  spelLoopt = false;
+  $('#eindTekst').textContent = tekst;
+  $('#schermSpel').classList.add('hidden');
+  $('#schermProfiel').classList.add('hidden');
+  $('#schermStart').classList.add('hidden');
+  $('#schermEind').classList.remove('hidden');
+}
+
+function startKlok(){
+  clearInterval(klokTimer);
+  klokSeconden = minuten * 60;
+  spelLoopt = true;
+  tekenKlok();
+  klokTimer = setInterval(function(){
+    klokSeconden--;
+    tekenKlok();
+    if(klokSeconden <= 0){
+      clearInterval(klokTimer);
+      eindig('De tijd is om.');
+    }
+  }, 1000);
+}
+
+function tekenKlok(){
+  var s = Math.max(0, klokSeconden);
+  var m = Math.floor(s / 60), r = s % 60;
+  $('#klok').textContent = String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+
+/* ---------- beheer ---------- */
+
+function bronNaam(){
+  if(bron === 'vragen.json') return 'vragen.json';
+  if(bron === 'opgeslagen') return 'opgeslagen bewerkingen';
+  return 'standaarddeck';
+}
+
+function bewaar(){
+  try{
+    localStorage.setItem(LS_DECK, JSON.stringify(deck));
+    localStorage.setItem(LS_MOM, JSON.stringify(momenten));
+  }catch(e){}
+}
+
+function renderBeheer(){
+  $('#bronTekst').textContent = 'Bron: ' + bronNaam() + ' — ' + deck.length + ' kaarten, ' + momenten.length + ' momenten';
+  var tabs = [['alles','Alles'],['1','Cat. 1'],['2','Cat. 2'],['3','Cat. 3'],['4','Cat. 4'],['momenten','Vaste momenten']];
+  $('#tabs').innerHTML = tabs.map(function(t){
+    return '<button data-tab="' + t[0] + '" class="' + (beheerFilter === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
+  }).join('');
+
+  var html = '';
+  if(beheerFilter === 'momenten'){
+    momenten.forEach(function(m, i){
+      html += '<div class="beheerItem">' +
+        '<div class="bhTop"><span>Moment ' + (i + 1) + '</span><button class="verwijder" data-soort="moment" data-i="' + i + '">✕</button></div>' +
+        '<textarea class="bhTekst" data-soort="moment" data-i="' + i + '">' + esc(m.tekst) + '</textarea>' +
+        '<div class="bhRij"><select class="bhPos" data-i="' + i + '">' +
+          [['50','Halverwege (50%)'],['75','75%'],['eind','3 voor het einde'],['finale','Finale']].map(function(o){
+            return '<option value="' + o[0] + '" ' + (normPositie(m.positie) === o[0] ? 'selected' : '') + '>' + o[1] + '</option>';
+          }).join('') +
+        '</select></div></div>';
+    });
+  } else {
+    var filter = beheerFilter === 'alles' ? null : +beheerFilter;
+    deck.forEach(function(k, i){
+      if(filter !== null && k.categorie !== filter) return;
+      html += '<div class="beheerItem">' +
+        '<div class="bhTop"><span>' + (i + 1) + '</span><button class="verwijder" data-soort="kaart" data-i="' + i + '">✕</button></div>' +
+        '<textarea class="bhTekst" data-soort="kaart" data-i="' + i + '">' + esc(k.tekst) + '</textarea>' +
+        '<div class="bhRij">' +
+          '<select class="bhCat" data-i="' + i + '">' +
+            [1,2,3,4].map(function(c){
+              return '<option value="' + c + '" ' + (k.categorie === c ? 'selected' : '') + '>Cat. ' + c + ' — ' + CATS[c] + '</option>';
+            }).join('') +
+          '</select>' +
+          '<select class="bhWie" data-i="' + i + '">' +
+            WIE_OPTIES.map(function(o){
+              return '<option value="' + o[0] + '" ' + (k.wie === o[0] ? 'selected' : '') + '>' + o[1] + '</option>';
+            }).join('') +
+          '</select>' +
+          '<label><input type="checkbox" class="bhDubbel" data-i="' + i + '" ' + (k.dubbel ? 'checked' : '') + '> 2× bij 90/120 min</label>' +
+        '</div></div>';
+    });
+  }
+  $('#beheerLijst').innerHTML = html || '<p class="hint">Geen kaarten in deze categorie.</p>';
+}
+
+function exportObject(){
+  return {
+    versie: 2,
+    kaarten: deck.map(function(k){ return {tekst:k.tekst, categorie:k.categorie, wie:k.wie, dubbel:!!k.dubbel}; }),
+    momenten: momenten.map(function(m){ return {tekst:m.tekst, positie:normPositie(m.positie), wie:m.wie}; })
+  };
+}
+
+function downloadJSON(naam){
+  var blob = new Blob([JSON.stringify(exportObject(), null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = naam;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+}
+
+/* ---------- events ---------- */
+
+function bind(){
+  $('#stelMin').onclick = function(){
+    if(aantalStellen > 2){
+      aantalStellen--;
+      initStellen(aantalStellen);
+      $('#stelAantal').textContent = aantalStellen;
+      renderStellen();
+    }
+  };
+  $('#stelPlus').onclick = function(){
+    if(aantalStellen < 10){
+      aantalStellen++;
+      initStellen(aantalStellen);
+      $('#stelAantal').textContent = aantalStellen;
+      renderStellen();
+    }
+  };
+
+  var lijst = $('#stellenLijst');
+  lijst.addEventListener('input', function(e){
+    var el = e.target;
+    if(el.classList.contains('naam')){
+      stelData[+el.dataset.i]['n' + el.dataset.p] = el.value;
+    }
+  });
+  lijst.addEventListener('change', function(e){
+    var el = e.target;
+    if(el.dataset.m){
+      stelData[+el.dataset.i]['m' + el.dataset.p] = el.checked;
+    }
+  });
+  lijst.addEventListener('click', function(e){
+    var el = e.target.closest('.geslacht');
+    if(!el) return;
+    var i = +el.dataset.i, p = el.dataset.p;
+    stelData[i]['g' + p] = (stelData[i]['g' + p] === 'v') ? 'm' : 'v';
+    renderStellen();
+  });
+
+  $('#naarProfiel').onclick = function(){
+    spelers = [];
+    stelData.forEach(function(s, i){
+      if(s.m1 && s.n1.trim()) spelers.push(maakSpeler(s.n1.trim(), s.g1, i));
+      if(s.m2 && s.n2.trim()) spelers.push(maakSpeler(s.n2.trim(), s.g2, i));
+    });
+    if(spelers.length < 2){
+      $('#startMelding').textContent = 'Vul minstens twee namen in die meespelen.';
+      return;
+    }
+    $('#startMelding').textContent = '';
+    renderProfielen();
+    $('#schermStart').classList.add('hidden');
+    $('#schermProfiel').classList.remove('hidden');
+  };
+
+  var plijst = $('#profielLijst');
+  plijst.addEventListener('click', function(e){
+    var el = e.target.closest('.pref');
+    if(!el) return;
+    var p = spelers[+el.dataset.i];
+    p[el.dataset.k] = !p[el.dataset.k];
+    renderProfielen();
+  });
+  plijst.addEventListener('change', function(e){
+    var el = e.target;
+    if(el.dataset.akkoord){
+      spelers[+el.dataset.i].akkoord = el.checked;
+      updateStartKnop();
+    }
+  });
+
+  $('#startSpel').onclick = function(){ startSpel(); };
+
+  $('#btnVolgende').onclick = function(){ toonVolgende(); };
+  $('#btnOverslaan').onclick = function(){ toonVolgende(); };
+  $('#btnStoppen').onclick = function(){ eindig('Je hebt het spel gestopt.'); };
+  $('#nieuwSpel').onclick = function(){
+    $('#schermEind').classList.add('hidden');
+    $('#schermStart').classList.remove('hidden');
+  };
+
+  /* beheer */
+  $('#beheerBtn').onclick = function(){
+    $('#codeBox').classList.remove('hidden');
+    $('#codeInput').value = '';
+    $('#codeFout').textContent = '';
+    $('#codeInput').focus();
+  };
+  $('#codeOk').onclick = function(){
+    if($('#codeInput').value.trim() === '7982'){
+      $('#codeBox').classList.add('hidden');
+      $('#beheer').classList.remove('hidden');
+      renderBeheer();
+    } else {
+      $('#codeFout').textContent = 'Onjuiste code';
+    }
+  };
+  $('#codeInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') $('#codeOk').click();
+  });
+  $('#beheerSluit').onclick = function(){ $('#beheer').classList.add('hidden'); };
+
+  $('#tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if(!b) return;
+    beheerFilter = b.dataset.tab;
+    renderBeheer();
+  });
+
+  var bh = $('#beheerLijst');
+  bh.addEventListener('input', function(e){
+    var el = e.target;
+    if(el.classList.contains('bhTekst')){
+      var i = +el.dataset.i;
+      if(el.dataset.soort === 'moment') momenten[i].tekst = el.value;
+      else deck[i].tekst = el.value;
+      bewaar();
+    }
+  });
+  bh.addEventListener('change', function(e){
+    var el = e.target;
+    var i = +el.dataset.i;
+    if(el.classList.contains('bhCat')){ deck[i].categorie = +el.value; bewaar(); renderBeheer(); }
+    else if(el.classList.contains('bhWie')){ deck[i].wie = el.value; bewaar(); }
+    else if(el.classList.contains('bhDubbel')){ deck[i].dubbel = el.checked; bewaar(); }
+    else if(el.classList.contains('bhPos')){ momenten[i].positie = el.value; bewaar(); }
+  });
+  bh.addEventListener('click', function(e){
+    var del = e.target.closest('.verwijder');
+    if(!del) return;
+    var i = +del.dataset.i;
+    if(del.dataset.zeker === '1'){
+      if(del.dataset.soort === 'moment') momenten.splice(i, 1);
+      else deck.splice(i, 1);
+      bewaar();
+      renderBeheer();
+    } else {
+      del.dataset.zeker = '1';
+      del.textContent = 'Zeker?';
+      setTimeout(function(){
+        if(del.isConnected){ del.dataset.zeker = '0'; del.textContent = '✕'; }
+      }, 3000);
+    }
+  });
+
+  $('#btnKaartToevoegen').onclick = function(){
+    deck.push({tekst:'{A} en {B} ...', categorie:1, wie:'any', dubbel:false});
+    bewaar();
+    beheerFilter = 'alles';
+    renderBeheer();
+    var lijstEl = $('#beheerLijst');
+    lijstEl.lastElementChild && lijstEl.lastElementChild.scrollIntoView({block:'center'});
+  };
+  $('#btnMomentToevoegen').onclick = function(){
+    momenten.push({tekst:'Vast moment ...', positie:'50', wie:'any'});
+    bewaar();
+    beheerFilter = 'momenten';
+    renderBeheer();
+  };
+  $('#btnDownload').onclick = function(){ downloadJSON('vragen.json'); };
+  $('#btnExport').onclick = function(){ downloadJSON('vragen-export.json'); };
+  $('#btnImport').onclick = function(){ $('#importFile').click(); };
+  $('#importFile').onchange = function(e){
+    var f = e.target.files[0];
+    if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try{
+        var data = JSON.parse(fr.result);
+        var lijst = Array.isArray(data) ? data : (data.kaarten || data.vragen || data.questions || []);
+        var kaarten = lijst.map(normaliseerKaart).filter(function(k){ return k.tekst; });
+        if(!kaarten.length) throw new Error('leeg');
+        deck = kaarten;
+        if(!Array.isArray(data) && Array.isArray(data.momenten) && data.momenten.length){
+          momenten = data.momenten.map(normaliseerMoment).filter(function(m){ return m.tekst; });
+        }
+        bron = 'geïmporteerd';
+        bewaar();
+        renderBeheer();
+      }catch(err){}
+    };
+    fr.readAsText(f);
+    e.target.value = '';
+  };
+  $('#btnHerstel').onclick = function(){
+    var b = $('#btnHerstel');
+    if(b.dataset.zeker === '1'){
+      deck = STANDAARD_KAARTEN.map(normaliseerKaart);
+      momenten = standaardMomenten();
+      bron = 'standaard';
+      bewaar();
+      renderBeheer();
+      b.dataset.zeker = '0';
+      b.textContent = 'Herstel standaarddeck';
+    } else {
+      b.dataset.zeker = '1';
+      b.textContent = 'Zeker?';
+      setTimeout(function(){
+        if(b.isConnected){ b.dataset.zeker = '0'; b.textContent = 'Herstel standaarddeck'; }
+      }, 3000);
+    }
+  };
+}
+
+async function init(){
+  bind();
+  renderDuur();
+  initStellen(2);
+  renderStellen();
+  await laadVragen();
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
